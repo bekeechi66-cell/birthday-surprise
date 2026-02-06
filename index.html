@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Birthday Exclusive</title>
+    <!-- Confetti Effect Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        /* --- MOBILE OPTIMIZED STYLES --- */
+        * { box-sizing: border-box; }
+        
+        :root {
+            --bg-deep: #050505;
+            --primary: #e84393; /* Pink */
+            --gold: #fbc531;
+            --text-color: #ffffff;
+            --glass: rgba(255, 255, 255, 0.08);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-deep);
+            color: var(--text-color);
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* --- 1. LOCK SCREEN --- */
+        #lock-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #1e272e 0%, #000000 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.8s ease;
+            padding: 20px;
+        }
+
+        .lock-icon { font-size: 3rem; margin-bottom: 20px; }
+        
+        .password-field {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 15px;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1rem;
+            text-align: center;
+            width: 100%;
+            max-width: 280px;
+            margin-bottom: 20px;
+            outline: none;
+        }
+
+        .enter-btn {
+            background: linear-gradient(45deg, var(--primary), #ff7675);
+            border: none;
+            padding: 15px 50px;
+            border-radius: 30px;
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+            box-shadow: 0 4px 15px rgba(232, 67, 147, 0.4);
+        }
+
+        /* --- 2. MAIN CONTENT --- */
+        #app-content {
+            display: none; 
+            padding: 20px;
+            padding-bottom: 100px;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            text-align: center;
+            margin-top: 30px;
+            background: linear-gradient(to right, #fff, var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.intro {
+            text-align: center;
+            color: #bdc3c7;
+            line-height: 1.5;
+            margin-bottom: 30px;
+        }
+
+        /* --- 3. GALLERY --- */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: 1fr; 
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .photo-card {
+            background: var(--glass);
+            padding: 10px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 550px;
+            object-fit: cover;
+            border-radius: 15px;
+            display: block;
+        }
+
+        /* --- 4. GIFT BOX --- */
+        .gift-area {
+            text-align: center;
+            margin: 40px 0;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .box-container {
+            position: relative;
+            width:250px;
+            height:100px;
+            cursor: pointer;
+            animation: bounce 2s infinite;
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .box-lid {
+            background: #ff6b81;
+            width: 110px;
+            height: 25px;
+            position: absolute;
+            left: -5px;
+            top: -10px;
+            z-index: 2;
+            border-radius: 4px;
+        }
+
+        .box-body {
+            background: var(--primary);
+            width: 100%;
+            height: 100%;
+            border-radius: 0 0 8px 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+        }
+
+        /* --- REVEAL SECTION --- */
+        #final-reveal {
+            display: none;
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(15px);
+            border-radius: 25px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid var(--gold);
+            animation: zoomIn 0.8s ease forwards;
+            margin-top: 20px;
+        }
+
+        #surprise-video {
+            width: 100%;
+            max-width: 500px;
+            border-radius: 15px;
+            box-shadow: 0 0 20px var(--gold);
+            margin-top: 15px;
+        }
+
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+        @keyframes zoomIn { from { transform: scale(0.1); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    </style>
+</head>
+<body>
+
+    <!-- SCREEN 1: PASSWORD -->
+    <div id="lock-layer">
+        <div class="lock-icon">🔒</div>
+        <h2 style="color: white; margin-bottom: 5px;">Exclusive Access</h2>
+        <p style="color: #aaa; margin-top: 0; font-size: 0.9rem;">(HINT: THE YEAR YOU WERE BORN)</p>
+        
+        <input type="tel" id="passInput" class="password-field" placeholder="YYYY">
+        <button class="enter-btn" onclick="attemptLogin()">UNLOCK</button>
+        <p id="fail-msg" style="color: #ff6b6b; display: none; margin-top: 15px;">Incorrect password!</p>
+    </div>
+
+    <!-- SCREEN 2: WEBSITE -->
+    <div id="app-content">
+        <h1>Happy Birthday! AMARACHI Long live and prosperity all the days of your life🎉</h1>
+        <p class="intro">Here is a little trip down memory lane...</p>
+
+        <!-- PHOTO GALLERY (Cleaned up Grid) -->
+        <div class="memory-grid">
+            <div class="photo-card"><img src="memory1.jpg" alt="Memory 1"></div>
+            <div class="photo-card"><img src="memory2.jpg" alt="Memory 2"></div>
+            <div class="photo-card"><img src="memory3.jpg" alt="Memory 3"></div>
+            <div class="photo-card"><img src="memory4.jpg" alt="Memory 4"></div>
+            <div class="photo-card"><img src="memory5.jpg" alt="Memory 5"></div>
+            <div class="photo-card"><img src="memory6.jpg" alt="Memory 6"></div>
+            <div class="photo-card"><img src="memory7.jpg" alt="Memory 7"></div>
+            <div class="photo-card"><img src="memory8.jpg" alt="Memory 8"></div>
+            <div class="photo-card"><img src="memory9.jpg" alt="Memory 9"></div>
+            <div class="photo-card"><img src="memory10.jpg" alt="Memory 10"></div>
+            <div class="photo-card"><img src="memory11.jpg" alt="Memory 11"></div>
+            <div class="photo-card"><img src="memory12.jpg" alt="Memory 12"></div>
+            <div class="photo-card"><img src="memory13.jpg" alt="Memory 13"></div>
+            <div class="photo-card"><img src="memory14.jpg" alt="Memory 14"></div>
+            <div class="photo-card"><img src="memory15.jpg" alt="Memory 15"></div>
+            <div class="photo-card"><img src="memory16.jpg" alt="Memory 16"></div>
+            <div class="photo-card"><img src="memory17.jpg" alt="Memory 17"></div>
+            <div class="photo-card"><img src="memory18.jpg" alt="Memory 18"></div>
+            <div class="photo-card"><img src="memory19.jpg" alt="Memory 19"></div>
+            <div class="photo-card"><img src="memory20.jpg" alt="Memory 20"></div>
+        </div>
+
+        <!-- GIFT AREA -->
+        <div class="gift-area">
+            <div id="gift-instruction">
+                <p style="color: var(--gold); font-weight: bold; font-size: 1.2rem;">Tap the box to open your gift 👇</p>
+            </div>
+            
+            <div class="box-container" id="gift-box" onclick="openGift()">
+                <div class="box-lid"></div>
+                <div class="box-body">🎁</div>
+            </div>
+
+            <!-- HIDDEN GIFT REVEAL -->
+            <div id="final-reveal">
+                <h2>SURPRISE! 🎂</h2>
+                <p style="font-size: 1.1rem; color: #fff;">Your special video is here:</p>
+                
+                <!-- Video only plays when opened -->
+                <video id="surprise-video" controls playsinline>
+                    <source src="surprise-video.mp4" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+
+                <p style="margin-top: 20px; font-style: italic; color: var(--gold);">Enjoy your special day!</p>
+            </div>
+        </div>
+        
+        <p style="text-align: center; margin-top: 80px; opacity: 0.5; font-size: 0.8rem;">Made with ❤️ @Nwabekee family</p>
+    </div>
+
+    <script>
+        const PASSWORD = "2002"; 
+
+        function attemptLogin() {
+            const input = document.getElementById('passInput').value.trim();
+            const lock = document.getElementById('lock-layer');
+            const app = document.getElementById('app-content');
+            
+            if (input === PASSWORD) {
+                lock.style.opacity = '0';
+                setTimeout(() => {
+                    lock.style.display = 'none';
+                    app.style.display = 'block';
+                    setTimeout(() => {
+                        app.style.opacity = '1';
+                        doConfetti();
+                    }, 50);
+                }, 800);
+            } else {
+                document.getElementById('fail-msg').style.display = 'block';
+                const field = document.getElementById('passInput');
+                field.style.transform = 'translateX(10px)';
+                setTimeout(() => field.style.transform = 'translateX(0)', 100);
+            }
+        }
+
+        function openGift() {
+            const box = document.getElementById('gift-box');
+            const reveal = document.getElementById('final-reveal');
+            const instruction = document.getElementById('gift-instruction');
+            const video = document.getElementById('surprise-video');
+
+            // Hide instruction and box
+            instruction.style.display = 'none';
+            box.style.transform = 'scale(0) rotate(20deg)';
+            box.style.opacity = '0';
+            
+            setTimeout(() => {
+                box.style.display = 'none';
+                reveal.style.display = 'block';
+                
+                // Play the video automatically now that it's visible
+                video.play().catch(error => {
+                    console.log("Autoplay prevented, user must tap play manually.");
+                });
+
+                // Massive Confetti Explosion
+                doConfetti();
+                setTimeout(doConfetti, 400);
+            }, 600);
+        }
+
+        function doConfetti() {
+            confetti({
+                particleCount: 150,
+                spread: 80,
+                origin: { y: 0.7 },
+                colors: ['#e84393', '#fbc531', '#ffffff'],
+                zIndex: 9999
+            });
+        }
+    </script>
+</body>
+</html>
